@@ -4,6 +4,21 @@
  */
 
 function runAllTests() {
+  // テストを 2 つ同時に流すと、片方の setupSheets がもう片方のデータを消して結果が狂う。
+  // lendDevice が使うスクリプトロックとは別の、ドキュメントロックで 1 本ずつにする。
+  const testLock = LockService.getDocumentLock();
+  if (!testLock.tryLock(1000)) {
+    SpreadsheetApp.getActiveSpreadsheet().toast('別のテストを実行中です。終わってからもう一度実行してください。');
+    return;
+  }
+  try {
+    runAllTestsCore_();
+  } finally {
+    testLock.releaseLock();
+  }
+}
+
+function runAllTestsCore_() {
   const today = formatDate_(new Date());
   const day = function (n) { return addDays_(today, n); };
   const ok = 'OK';
