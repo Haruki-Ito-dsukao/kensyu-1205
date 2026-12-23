@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 15px/1.5 sans-serif; margin: 4px 12px; color: #222; }
+  label { display: block; margin-bottom: 12px; font-weight: bold; }
+  input { display: block; box-sizing: border-box; width: 100%; margin-top: 3px; padding: 8px; font: inherit; border: 1px solid #888; border-radius: 4px; }
+  button { padding: 9px 28px; font: inherit; font-weight: bold; color: #fff; background: #0b57d0; border: 0; border-radius: 4px; cursor: pointer; }
+  button:disabled { background: #999; cursor: default; }
+  #result { margin-top: 12px; padding: 9px; border-radius: 4px; }
+  #result:empty { display: none; }
+  #result.ok { background: #e3f4e6; color: #14532d; }
+  #result.ng { background: #fde8e8; color: #8b1a1a; }
+</style>
+</head>
+<body>
+<form id="f" novalidate>
+  <label>資産番号<input name="assetNo" placeholder="例：PC-0001" autocomplete="off"></label>
+  <label>社員ID<input name="userId" placeholder="例：1011" inputmode="numeric" autocomplete="off"></label>
+  <label>返却予定日<input name="dueDate" type="date" value="<?= defaultDue ?>"></label>
+  <label>利用目的<input name="purpose" placeholder="例：出張" autocomplete="off"></label>
+  <button id="go">確定</button>
+</form>
+<div id="result" role="status"></div>
+<script>
+  const f = document.getElementById('f');
+  const go = document.getElementById('go');
+  const result = document.getElementById('result');
+
+  function show(ok, message) {
+    result.className = ok ? 'ok' : 'ng';
+    result.textContent = message;
+    go.disabled = false;
+    go.textContent = '確定';
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true; // 2 度押しの防止（補助）。本命は lendDevice のロックと再確認
+    go.textContent = '処理中…';
+    result.textContent = '';
+    google.script.run
+      .withSuccessHandler(function (r) { show(r.ok, r.message); })
+      .withFailureHandler(function () {
+        show(false, '結果を受け取れませんでした。貸出の記録を確かめてから、もう一度お試しください。');
+      })
+      .lendFromForm({
+        assetNo: f.elements.assetNo.value,
+        userId: f.elements.userId.value,
+        dueDate: f.elements.dueDate.value,
+        purpose: f.elements.purpose.value
+      });
+  });
+</script>
+</body>
+</html>

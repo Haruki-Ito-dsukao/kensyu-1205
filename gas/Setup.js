@@ -73,6 +73,10 @@ function writeSheet_(ss, name, header, rows) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('PC貸出')
+    .addItem('貸し出す', 'showLendForm')
+    .addSeparator()
+    .addItem('【実演用】途中で失敗させる', 'demoFailure')
+    .addSeparator()
     .addItem('シートを初期化', 'setupSheets')
     .addItem('テストを全部実行', 'runAllTests')
     .addToUi();
